@@ -516,24 +516,35 @@ if(isTouchDevice()){
  const movePad=document.getElementById('movePad');
  const moveStick=document.getElementById('moveStick');
  let moveId=null;
+ const updateMove=(clientX,clientY)=>{
+  const r=movePad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=clientX-cx,dy=clientY-cy;
+  const max=Math.max(1,(Math.min(r.width,r.height)-moveStick.getBoundingClientRect().width)/2);
+  const len=Math.hypot(dx,dy);
+  if(len>max){dx=dx/len*max;dy=dy/len*max}
+  moveStick.style.transform='translate('+dx+'px,'+dy+'px)';
+  const deadzone=Math.max(5,max*.16);
+  keys.KeyW=dy<-deadzone;keys.KeyS=dy>deadzone;keys.KeyA=dx<-deadzone;keys.KeyD=dx>deadzone;
+ };
  const resetMove=()=>{
   moveId=null;keys.KeyW=false;keys.KeyS=false;keys.KeyA=false;keys.KeyD=false;
   moveStick.style.transform='translate(0px,0px)';
  };
+ const releaseMove=e=>{if(e.pointerId===moveId)resetMove()};
  movePad.addEventListener('pointerdown',e=>{
-  e.preventDefault();moveId=e.pointerId;
+  if(!gameStarted||paused||gameOver||moveId!==null)return;
+  e.preventDefault();moveId=e.pointerId;updateMove(e.clientX,e.clientY);
   try{movePad.setPointerCapture(e.pointerId)}catch(_){}
  });
  movePad.addEventListener('pointermove',e=>{
-  if(e.pointerId!==moveId)return;e.preventDefault();
-  const r=movePad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  let dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.32,len=Math.hypot(dx,dy);
-  if(len>max){dx=dx/len*max;dy=dy/len*max}
-  moveStick.style.transform='translate('+dx+'px,'+dy+'px)';
-  keys.KeyW=dy<-10;keys.KeyS=dy>10;keys.KeyA=dx<-10;keys.KeyD=dx>10;
+  if(e.pointerId!==moveId||!gameStarted||paused||gameOver)return;
+  e.preventDefault();updateMove(e.clientX,e.clientY);
  });
- movePad.addEventListener('pointerup',e=>{if(e.pointerId===moveId)resetMove()});
- movePad.addEventListener('pointercancel',resetMove);
+ movePad.addEventListener('pointerup',releaseMove);
+ movePad.addEventListener('pointercancel',releaseMove);
+ movePad.addEventListener('lostpointercapture',releaseMove);
+ window.addEventListener('pointerup',releaseMove);
+ window.addEventListener('pointercancel',releaseMove);
 
  const lookPad=document.getElementById('lookPad');
  let lookId=null,lastX=0,lastY=0;
