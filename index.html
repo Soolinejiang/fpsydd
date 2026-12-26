@@ -49,16 +49,16 @@ button:disabled,button:disabled:hover{background:rgba(15,28,31,.9);color:#edf7f7
 #movePad{z-index:2;left:max(16px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(9,18,22,.34);border:1px solid rgba(220,244,244,.24);box-shadow:inset 0 0 24px rgba(0,0,0,.12)}
 #moveStick{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(215,235,236,.28);border:1px solid rgba(235,250,250,.5);box-shadow:0 4px 16px rgba(0,0,0,.22)}
 #lookPad{z-index:1;right:0;bottom:0;width:60%;height:76%;touch-action:none}
-.touchActions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,58px);gap:10px;pointer-events:auto}
-.touchActions button{width:58px;height:58px;padding:0;border-radius:50%;font-size:10px;letter-spacing:1px;line-height:1.1;box-shadow:0 8px 22px rgba(0,0,0,.24);touch-action:none;-webkit-tap-highlight-color:transparent}
+.touchActions{position:absolute;z-index:3;right:max(14px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,58px);gap:10px;pointer-events:auto}
+.touchActions button{pointer-events:auto;width:58px;height:58px;padding:0;border-radius:50%;font-size:10px;letter-spacing:1px;line-height:1.1;box-shadow:0 8px 22px rgba(0,0,0,.24);touch-action:none;-webkit-tap-highlight-color:transparent}
 #fireBtn{position:fixed;left:max(14px,env(safe-area-inset-left));top:max(96px,calc(env(safe-area-inset-top) + 84px));width:62px;height:62px;font-size:12px;background:rgba(146,47,42,.82);border-color:#efaaa3}
 #reloadBtn{grid-column:1}
 #jumpBtn{grid-column:1}
 #pauseMobile{display:none;position:absolute;z-index:42;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:42px;height:42px;padding:0;border-radius:50%;pointer-events:auto;font-size:16px;letter-spacing:0}
-.touchMeta{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(168px,env(safe-area-inset-bottom));display:flex;gap:8px;pointer-events:auto}
+.touchMeta{position:absolute;z-index:3;left:max(16px,env(safe-area-inset-left));bottom:max(168px,env(safe-area-inset-bottom));display:flex;gap:8px;pointer-events:auto}
 .touchMeta button{height:42px;min-width:42px;padding:0;border-radius:50%;font-size:10px;letter-spacing:0}
 #aimBtn{border-color:#b9dfe1;background:rgba(35,82,86,.78)}
-#aimBtn{position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right));top:max(96px,calc(env(safe-area-inset-top) + 84px));width:62px;height:62px;min-width:62px;padding:0;border-radius:50%;font-size:12px}
+#aimBtn{position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right));top:max(96px,calc(env(safe-area-inset-top) + 84px));width:62px;height:62px;min-width:62px;padding:0;border-radius:50%;font-size:12px;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
 #aimBtn.active{background:#aee0df;color:#071012;border-color:#e7ffff}
 @media (pointer:coarse),(max-width:760px){
  #controls{display:none}
@@ -458,7 +458,7 @@ function spark(pos){for(let i=0;i<8;i++){let p=makeParticle(0xffc58a,r(.012,.026
 function shell(){if(shellActive>=24)return null;let s;if(shellPool.length)s=shellPool.pop();else{s=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.09,6),new THREE.MeshStandardMaterial({color:0xd1a44d,metalness:.7,roughness:.25}));scene.add(s)}
  s.visible=true;shellActive++;s.position.copy(camera.position);let right=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);s.position.add(right.multiplyScalar(.28));s.position.y-=.12;s.userData={life:2,vel:right.multiplyScalar(r(1.5,2.5)).add(new THREE.Vector3(r(-.3,.3),r(2,3),r(-.3,.3))),rot:new THREE.Vector3(r(4,8),r(2,6),r(4,8))};return s}
 // controls
-const keys={};let yaw=0,pitch=0,locked=false,hasLockedOnce=false,paused=false,gameStarted=false,gameOver=false;
+const keys={};let yaw=0,pitch=0,jumpQueued=false,locked=false,hasLockedOnce=false,paused=false,gameStarted=false,gameOver=false;
 let pointerFallback=false,lockFails=0;
 function enableMouseFallback(){if(gameStarted&&!gameOver){pointerFallback=true;locked=false;paused=false;document.getElementById('pause').style.display='none';showFeed('feed.pointer')}}
 function clearTouchAim(){const aim=document.getElementById('aimBtn');if(aim)aim.classList.remove('active')}
@@ -587,7 +587,7 @@ if(isTouchDevice()){
  };
  const releaseHolds=[
   hold('fireBtn',v=>{mouse=v}),
-  hold('jumpBtn',v=>{keys.Space=v}),
+  hold('jumpBtn',v=>{keys.Space=v;if(v)jumpQueued=true}),
   hold('crouchBtn',v=>{keys.ControlLeft=v}),
   hold('aimBtn',v=>{
   ads=v;
@@ -598,6 +598,7 @@ if(isTouchDevice()){
  clearTouchState=()=>{
   resetMove();resetLook(null);
   for(const release of releaseHolds)release();
+  jumpQueued=false;
  };
  document.getElementById('reloadBtn').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
  document.getElementById('switchBtn').addEventListener('pointerdown',e=>{
@@ -786,7 +787,7 @@ function animate(now){
  if(Math.abs(eyeHeight-eyeTarget)<.001)eyeHeight=eyeTarget;
  let f=(keys.KeyW?1:0)-(keys.KeyS?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
  let dir=new THREE.Vector3(Math.sin(yaw)*-f+Math.cos(yaw)*s,0,Math.cos(yaw)*-f-Math.sin(yaw)*s);if(dir.length())dir.normalize();
- let speed=crouch?2.2:((keys.ShiftLeft||keys.ShiftRight)?8.2:5.2);if(keys.Space&&onGround){vel.y=JUMP_SPEED;onGround=false}
+ let speed=crouch?2.2:((keys.ShiftLeft||keys.ShiftRight)?8.2:5.2);if((keys.Space||jumpQueued)&&onGround){vel.y=JUMP_SPEED;onGround=false;jumpQueued=false}
  vel.x+=(dir.x*speed-vel.x)*Math.min(1,dt*12);vel.z+=(dir.z*speed-vel.z)*Math.min(1,dt*12);
  if(!onGround)vel.y-=GRAVITY*dt;
  let nextX=pos.x+vel.x*dt;if(!playerBlocked(nextX,pos.z,feetY,eyeHeight))pos.x=nextX;else vel.x=0;
