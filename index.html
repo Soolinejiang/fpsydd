@@ -57,7 +57,7 @@ button:disabled,button:disabled:hover{background:rgba(15,28,31,.9);color:#edf7f7
 #reloadBtn{grid-column:1}
 #jumpBtn{grid-column:1}
 #pauseMobile{display:none;position:absolute;z-index:42;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:42px;height:42px;padding:0;border-radius:50%;pointer-events:auto;font-size:16px;letter-spacing:0}
-#settingsBtn{display:none;position:fixed;z-index:110;right:max(14px,env(safe-area-inset-right));top:max(108px,calc(env(safe-area-inset-top) + 96px));width:48px;height:42px;padding:0 6px;border-radius:22px;pointer-events:auto;font-size:11px;letter-spacing:0;touch-action:manipulation}
+#settingsBtn{display:none;position:fixed;z-index:110;right:max(14px,env(safe-area-inset-right));top:max(166px,calc(env(safe-area-inset-top) + 154px));width:48px;height:42px;padding:0 6px;border-radius:22px;pointer-events:auto;font-size:11px;letter-spacing:0;touch-action:manipulation}
 #layoutPanel{display:none;position:fixed;z-index:120;left:50%;top:max(160px,calc(env(safe-area-inset-top) + 150px));transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:16px;border:1px solid rgba(180,215,218,.65);border-radius:16px;background:rgba(8,16,20,.94);box-shadow:0 16px 50px rgba(0,0,0,.45);color:#e8f3f5;text-shadow:none;pointer-events:auto;letter-spacing:0}
 #layoutPanel h2{margin:0 0 6px;font-size:17px}
 #layoutPanel p{margin:0 0 12px;color:#b9c9cb;font-size:12px;line-height:1.5}
@@ -74,7 +74,7 @@ button:disabled,button:disabled:hover{background:rgba(15,28,31,.9);color:#edf7f7
 .touchMeta{position:absolute;z-index:3;left:max(16px,env(safe-area-inset-left));bottom:max(168px,env(safe-area-inset-bottom));display:flex;gap:8px;pointer-events:auto}
 .touchMeta button{height:42px;min-width:42px;padding:0;border-radius:50%;font-size:10px;letter-spacing:0}
 #aimBtn{border-color:#b9dfe1;background:rgba(35,82,86,.78)}
-#aimBtn{position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right));top:max(96px,calc(env(safe-area-inset-top) + 84px));width:62px;height:62px;min-width:62px;padding:0;border-radius:50%;font-size:12px;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#aimBtn{position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right));top:max(96px,calc(env(safe-area-inset-top) + 84px));width:62px;height:62px;min-width:62px;padding:0;border-radius:50%;font-size:12px;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
 #aimBtn.active{background:#aee0df;color:#071012;border-color:#e7ffff}
 @media (pointer:coarse),(max-width:760px){
  #controls{display:none}
@@ -814,12 +814,10 @@ if(isTouchDevice()){
   hold('jumpBtn',v=>{keys.Space=v;if(v)jumpQueued=true}),
   hold('crouchBtn',v=>{keys.ControlLeft=v}),
  ];
- document.getElementById('aimBtn').addEventListener('click',e=>{
-  e.preventDefault();e.stopPropagation();
-  if(!gameStarted||paused||gameOver)return;
-  ads=!ads;mouseLook=ads;
-  e.currentTarget.classList.toggle('active',ads);
- });
+ releaseHolds.push(hold('aimBtn',v=>{
+  ads=v;mouseLook=v;
+  document.getElementById('aimBtn').classList.toggle('active',v);
+ }));
  clearTouchState=()=>{
   resetMove();resetLook(null);
   for(const release of releaseHolds)release();
