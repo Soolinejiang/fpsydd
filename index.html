@@ -44,6 +44,8 @@ button:disabled,button:disabled:hover{background:rgba(15,28,31,.9);color:#edf7f7
 #err{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#0b1114;color:#e8f3f5;font-size:15px;letter-spacing:1px;text-align:center;padding:24px;pointer-events:auto}
 #panel h1,#pausePanel h1,#endPanel h1{text-transform:none}
 #pause{cursor:pointer}
+#menu,#pause{z-index:50}
+#end{z-index:125}
 #touchControls{display:none;position:absolute;inset:0;z-index:30;pointer-events:none}
 #movePad,#lookPad{position:absolute;pointer-events:auto;touch-action:none}
 #movePad{z-index:2;left:max(16px,env(safe-area-inset-left));bottom:max(26px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(9,18,22,.34);border:1px solid rgba(220,244,244,.24);box-shadow:inset 0 0 24px rgba(0,0,0,.12)}
@@ -55,10 +57,24 @@ button:disabled,button:disabled:hover{background:rgba(15,28,31,.9);color:#edf7f7
 #reloadBtn{grid-column:1}
 #jumpBtn{grid-column:1}
 #pauseMobile{display:none;position:absolute;z-index:42;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:42px;height:42px;padding:0;border-radius:50%;pointer-events:auto;font-size:16px;letter-spacing:0}
+#settingsBtn{display:none;position:fixed;z-index:110;right:max(14px,env(safe-area-inset-right));top:max(108px,calc(env(safe-area-inset-top) + 96px));width:48px;height:42px;padding:0 6px;border-radius:22px;pointer-events:auto;font-size:11px;letter-spacing:0;touch-action:manipulation}
+#layoutPanel{display:none;position:fixed;z-index:120;left:50%;top:max(160px,calc(env(safe-area-inset-top) + 150px));transform:translateX(-50%);width:min(420px,calc(100vw - 24px));padding:16px;border:1px solid rgba(180,215,218,.65);border-radius:16px;background:rgba(8,16,20,.94);box-shadow:0 16px 50px rgba(0,0,0,.45);color:#e8f3f5;text-shadow:none;pointer-events:auto;letter-spacing:0}
+#layoutPanel h2{margin:0 0 6px;font-size:17px}
+#layoutPanel p{margin:0 0 12px;color:#b9c9cb;font-size:12px;line-height:1.5}
+.layoutRow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.layoutRow label{flex:0 0 72px;font-size:12px}
+.layoutRow select,.layoutRow input[type=range]{min-width:0;flex:1}
+.layoutRow select{height:36px;padding:0 8px;border:1px solid #6d9094;border-radius:8px;background:#142326;color:#edf7f7}
+#layoutSizeValue{flex:0 0 42px;text-align:right;font-size:12px;color:#c5d5d7}
+.layoutButtons{display:flex;gap:8px;margin-top:14px}
+.layoutButtons button{flex:1;min-width:0;padding:10px 6px;border-radius:8px;font-size:11px;letter-spacing:0}
+#layoutPanel .layoutHint{margin:10px 0 0;font-size:11px;color:#8fb4b7}
+.layout-editing [data-layout-control]{outline:2px dashed rgba(139,236,241,.95);outline-offset:3px;box-shadow:0 0 0 5px rgba(68,160,169,.16),0 0 20px rgba(86,210,220,.25)!important;cursor:grab}
+.layout-editing [data-layout-control].layout-selected{outline-style:solid;outline-color:#fff1a8}
 .touchMeta{position:absolute;z-index:3;left:max(16px,env(safe-area-inset-left));bottom:max(168px,env(safe-area-inset-bottom));display:flex;gap:8px;pointer-events:auto}
 .touchMeta button{height:42px;min-width:42px;padding:0;border-radius:50%;font-size:10px;letter-spacing:0}
 #aimBtn{border-color:#b9dfe1;background:rgba(35,82,86,.78)}
-#aimBtn{position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right));top:max(96px,calc(env(safe-area-inset-top) + 84px));width:62px;height:62px;min-width:62px;padding:0;border-radius:50%;font-size:12px;pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent}
+#aimBtn{position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right));top:max(96px,calc(env(safe-area-inset-top) + 84px));width:62px;height:62px;min-width:62px;padding:0;border-radius:50%;font-size:12px;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #aimBtn.active{background:#aee0df;color:#071012;border-color:#e7ffff}
 @media (pointer:coarse),(max-width:760px){
  #controls{display:none}
@@ -72,6 +88,7 @@ button:disabled,button:disabled:hover{background:rgba(15,28,31,.9);color:#edf7f7
  #langBtn{right:max(14px,env(safe-area-inset-right));top:max(58px,env(safe-area-inset-top))}
  #touchControls{display:block}
  #pauseMobile{display:block}
+ #settingsBtn{display:block}
  #menu,#pause,#end{z-index:50}
  #panel h1,#pausePanel h1,#endPanel h1{font-size:clamp(30px,9vw,48px)}
  #panel p,#pausePanel p,#endPanel p{letter-spacing:2px}
@@ -106,19 +123,40 @@ button:disabled,button:disabled:hover{background:rgba(15,28,31,.9);color:#edf7f7
 <div id="objective"><div id="objTitle" data-i18n="obj.title">交火线边缘 // 03 号终端</div><div id="wave">中继站 0 / 3</div></div>
 <div id="fps">帧率 -- FPS</div>
 <button id="langBtn" type="button" title="切换语言 (L)">EN</button>
-<button id="pauseMobile" type="button" aria-label="暂停">Ⅱ</button>
+<button id="pauseMobile" data-layout-control="pauseMobile" type="button" aria-label="暂停">Ⅱ</button>
+<button id="settingsBtn" data-layout-control="settingsBtn" type="button" aria-label="虚拟按键设置">设置</button>
+<section id="layoutPanel" role="dialog" aria-modal="false" aria-labelledby="layoutTitle">
+<h2 id="layoutTitle">虚拟按键布局</h2>
+<p>拖动按键调整位置；选择按键后用滑块调整大小。布局会按当前屏幕方向自动保存。</p>
+<div class="layoutRow">
+  <label for="layoutSelect">选择按键</label>
+  <select id="layoutSelect"></select>
+</div>
+<div class="layoutRow">
+  <label for="layoutSize">按键大小</label>
+  <input id="layoutSize" type="range" min="65" max="160" step="5" value="100">
+  <output id="layoutSizeValue" for="layoutSize">100%</output>
+</div>
+<div class="layoutButtons">
+  <button id="layoutResetOne" type="button">重置当前</button>
+  <button id="layoutResetAll" type="button">恢复默认</button>
+  <button id="layoutDone" type="button">完成</button>
+</div>
+<p class="layoutHint">编辑期间游戏会暂停；横屏和竖屏布局分别保存。</p>
+<p id="layoutStatus" class="layoutHint" aria-live="polite"></p>
+</section>
 <div id="touchControls" aria-label="触屏操作">
-  <div id="movePad"><div id="moveStick"></div></div>
+<div id="movePad" data-layout-control="movePad"><div id="moveStick"></div></div>
   <div id="lookPad"></div>
   <div class="touchMeta">
-    <button id="crouchBtn" type="button" aria-label="下蹲">蹲</button>
-    <button id="switchBtn" type="button" aria-label="切换武器">武器</button>
+  <button id="crouchBtn" data-layout-control="crouchBtn" type="button" aria-label="下蹲">蹲</button>
+  <button id="switchBtn" data-layout-control="switchBtn" type="button" aria-label="切换武器">武器</button>
   </div>
-  <button id="aimBtn" type="button" aria-label="举镜瞄准">举镜</button>
-  <div class="touchActions">
-    <button id="reloadBtn" type="button">装弹</button>
-    <button id="jumpBtn" type="button">跳跃</button>
-    <button id="fireBtn" type="button">射击</button>
+<button id="aimBtn" data-layout-control="aimBtn" type="button" aria-label="举镜瞄准">举镜</button>
+<div class="touchActions">
+  <button id="reloadBtn" data-layout-control="reloadBtn" type="button">装弹</button>
+  <button id="jumpBtn" data-layout-control="jumpBtn" type="button">跳跃</button>
+  <button id="fireBtn" data-layout-control="fireBtn" type="button">射击</button>
   </div>
 </div>
 <div id="mods"></div>
@@ -167,6 +205,10 @@ const I18N={
   'end.winTitle':'任务完成','end.winSub':'撤离确认','end.loseTitle':'干员倒下','end.loseSub':'重新部署，再战一次','end.retry':'重新部署',
   'feed.pointer':'指针锁定不可用 // 已启用拖拽视角','feed.weak':'命中弱点','feed.kill':'目标已摧毁','feed.reinforce':'敌方增援 ×{n}','feed.empty':'弹药耗尽 // 按 1 / 2 切换武器',
   'center.relay':'中继站已切断','center.extract':'撤离通道已开启',
+  'layout.button':'设置','layout.title':'虚拟按键布局','layout.instructions':'拖动按键调整位置；选择按键后用滑块调整大小。布局会按当前屏幕方向自动保存。',
+  'layout.select':'选择按键','layout.size':'按键大小','layout.resetOne':'重置当前','layout.resetAll':'恢复默认','layout.done':'完成',
+  'layout.hint':'编辑期间游戏会暂停；横屏和竖屏布局分别保存。','layout.saved':'布局已保存','layout.resetCurrent':'当前按键已恢复默认位置和大小','layout.resetAllDone':'当前方向的全部按键已恢复默认',
+  'layout.movePad':'移动摇杆','layout.fireBtn':'射击','layout.aimBtn':'举镜','layout.reloadBtn':'装弹','layout.jumpBtn':'跳跃','layout.crouchBtn':'下蹲','layout.switchBtn':'切换武器','layout.pauseMobile':'暂停','layout.settingsBtn':'设置',
   'lang.btn':'EN','lang.title':'切换语言 (L)'
  },
  en:{
@@ -180,9 +222,14 @@ const I18N={
   'end.winTitle':'Mission Complete','end.winSub':'Extraction confirmed','end.loseTitle':'Operator Down','end.loseSub':'Replay the operation','end.retry':'Replay',
   'feed.pointer':'POINTER LOCK UNAVAILABLE // DRAG TO LOOK','feed.weak':'WEAK POINT','feed.kill':'TARGET DESTROYED','feed.reinforce':'REINFORCEMENTS ×{n}','feed.empty':'OUT OF AMMO // PRESS 1 / 2 TO SWITCH',
   'center.relay':'RELAY DISCONNECTED','center.extract':'EXTRACTION ACTIVE',
+  'layout.button':'SET','layout.title':'Touch Control Layout','layout.instructions':'Drag a control to move it. Select a control and use the slider to resize. Portrait and landscape layouts are saved separately.',
+  'layout.select':'Control','layout.size':'Size','layout.resetOne':'Reset selected','layout.resetAll':'Reset all','layout.done':'Done',
+  'layout.hint':'Gameplay pauses while editing. Layouts are saved separately for portrait and landscape.','layout.saved':'Layout saved','layout.resetCurrent':'Selected control restored to default','layout.resetAllDone':'All controls restored for this orientation',
+  'layout.movePad':'Move stick','layout.fireBtn':'Fire','layout.aimBtn':'Aim','layout.reloadBtn':'Reload','layout.jumpBtn':'Jump','layout.crouchBtn':'Crouch','layout.switchBtn':'Switch weapon','layout.pauseMobile':'Pause','layout.settingsBtn':'Settings',
   'lang.btn':'中文','lang.title':'Switch language (L)'
  }
 };
+let updateTouchLayoutLanguage=()=>{};
 let lang='zh';try{const saved=localStorage.getItem('crossline-lang');if(saved==='zh'||saved==='en')lang=saved}catch(e){}
 function t(key,vars){
  let s=(I18N[lang]&&I18N[lang][key])||I18N.en[key]||key;
@@ -197,6 +244,7 @@ function applyLang(){
  document.querySelectorAll('[data-i18n-html]').forEach(el=>{el.innerHTML=t(el.dataset.i18nHtml)});
  const lb=document.getElementById('langBtn');lb.textContent=t('lang.btn');lb.title=t('lang.title');
  updateModsUI();updateAmmo();updateWeaponNameUI();updateHealthUI();updateObjectiveUI();updateEndUI();updateFpsUI();
+ updateTouchLayoutLanguage();
  if(feedKey)document.getElementById('feed').textContent=t(feedKey,feedVars);
  if(centerKey)document.getElementById('centerMsg').textContent=t(centerKey,centerVars);
  try{localStorage.setItem('crossline-lang',lang)}catch(e){}
@@ -513,6 +561,182 @@ let mouse=false,mouseLook=false,ads=false;
 const isTouchDevice=()=>matchMedia('(pointer: coarse)').matches||innerWidth<=760;
 document.getElementById('menu').style.display='flex';
 if(isTouchDevice()){
+ const layoutControlIds=['movePad','fireBtn','aimBtn','reloadBtn','jumpBtn','crouchBtn','switchBtn','pauseMobile','settingsBtn'];
+ const layoutControls=layoutControlIds.map(id=>[id,'layout.'+id]);
+ const layoutElements=new Map(layoutControls.map(([id])=>[id,document.getElementById(id)]));
+ const layoutPanel=document.getElementById('layoutPanel');
+ const layoutSelect=document.getElementById('layoutSelect');
+ const layoutSize=document.getElementById('layoutSize');
+ const layoutSizeValue=document.getElementById('layoutSizeValue');
+ const settingsBtn=document.getElementById('settingsBtn');
+ const layoutDefaults=new Map();
+ let layoutData={},layoutEditing=false,layoutWasPaused=false,layoutMenuWasVisible=false,layoutDrag=null,layoutResizeTimer=0;
+ let layoutOrientation=innerWidth>=innerHeight?'landscape':'portrait';
+ const layoutStorageKey=()=>`crossline-touch-layout-v1-${layoutOrientation}`;
+ layoutControls.forEach(([id,label])=>{
+  const option=document.createElement('option');option.value=id;option.textContent=label;layoutSelect.appendChild(option);
+ });
+ function clamp01(value){return Math.max(0,Math.min(1,value))}
+ function clearLayoutStyles(){
+  layoutElements.forEach((element,id)=>{
+   ['position','left','top','right','bottom','transform','width','height','minWidth','fontSize'].forEach(prop=>element.style[prop]='');
+   if(id==='movePad'){
+    const stick=document.getElementById('moveStick');
+    stick.style.width='';stick.style.height='';stick.style.margin='';
+   }
+  });
+ }
+ function captureLayoutDefaults(){
+  clearLayoutStyles();layoutDefaults.clear();
+  layoutElements.forEach((element,id)=>{
+   const rect=element.getBoundingClientRect(),fontSize=parseFloat(getComputedStyle(element).fontSize)||12;
+   const base={x:rect.left+rect.width/2,y:rect.top+rect.height/2,width:rect.width,height:rect.height,fontSize};
+   if(id==='movePad'){
+    const stick=document.getElementById('moveStick').getBoundingClientRect();
+    base.stickWidth=stick.width;base.stickHeight=stick.height;
+   }
+   layoutDefaults.set(id,base);
+  });
+ }
+ function loadLayout(){
+  layoutData={};
+  try{
+   const saved=JSON.parse(localStorage.getItem(layoutStorageKey())||'{}');
+   layoutControls.forEach(([id])=>{
+    const item=saved[id];
+    if(item&&Number.isFinite(item.x)&&Number.isFinite(item.y)&&Number.isFinite(item.scale)){
+     layoutData[id]={x:clamp01(item.x),y:clamp01(item.y),scale:Math.max(.65,Math.min(1.6,item.scale))};
+    }
+   });
+  }catch(e){layoutData={}}
+ }
+ function saveLayout(){
+  try{
+   localStorage.setItem(layoutStorageKey(),JSON.stringify(layoutData));
+   document.getElementById('layoutStatus').textContent=t('layout.saved');
+  }
+  catch(e){document.getElementById('layoutStatus').textContent='无法保存：浏览器存储不可用'}
+ }
+ function applyLayout(){
+  clearLayoutStyles();
+  layoutElements.forEach((element,id)=>{
+   const item=layoutData[id],base=layoutDefaults.get(id);
+   if(!item||!base)return;
+   const width=base.width*item.scale,height=base.height*item.scale;
+   const x=Math.max(width/2,Math.min(innerWidth-width/2,item.x*innerWidth));
+   const y=Math.max(height/2,Math.min(innerHeight-height/2,item.y*innerHeight));
+   item.x=x/innerWidth;item.y=y/innerHeight;
+   element.style.position='fixed';element.style.left=(item.x*100)+'%';element.style.top=(item.y*100)+'%';
+   element.style.right='auto';element.style.bottom='auto';element.style.transform='translate(-50%,-50%)';
+   element.style.width=width+'px';element.style.height=height+'px';element.style.minWidth=width+'px';
+   element.style.fontSize=(base.fontSize*item.scale)+'px';
+   if(id==='movePad'){
+    const stick=document.getElementById('moveStick');
+    const stickWidth=base.stickWidth*item.scale,stickHeight=base.stickHeight*item.scale;
+    stick.style.width=stickWidth+'px';stick.style.height=stickHeight+'px';
+    stick.style.margin=(-stickHeight/2)+'px 0 0 '+(-stickWidth/2)+'px';
+   }
+  });
+  const selected=layoutSelect.value;
+  layoutElements.forEach((element,id)=>element.classList.toggle('layout-selected',layoutEditing&&id===selected));
+  const item=layoutData[selected];layoutSize.value=String(Math.round((item?.scale||1)*100));
+  layoutSizeValue.value=layoutSize.value+'%';
+ }
+ updateTouchLayoutLanguage=()=>{
+  settingsBtn.textContent=t('layout.button');settingsBtn.setAttribute('aria-label',t('layout.title'));
+  document.getElementById('layoutTitle').textContent=t('layout.title');
+  layoutPanel.querySelector(':scope > p').textContent=t('layout.instructions');
+  layoutPanel.querySelector('.layoutHint').textContent=t('layout.hint');
+  layoutControls.forEach(([id,key])=>{
+   const option=layoutSelect.querySelector('option[value="'+id+'"]');
+   if(option)option.textContent=t(key);
+  });
+  layoutPanel.querySelector('label[for="layoutSelect"]').textContent=t('layout.select');
+  layoutPanel.querySelector('label[for="layoutSize"]').textContent=t('layout.size');
+  document.getElementById('layoutResetOne').textContent=t('layout.resetOne');
+  document.getElementById('layoutResetAll').textContent=t('layout.resetAll');
+  document.getElementById('layoutDone').textContent=t('layout.done');
+ };
+ function refreshTouchLayout(){
+  const nextOrientation=innerWidth>=innerHeight?'landscape':'portrait';
+  if(nextOrientation===layoutOrientation)return;
+  layoutOrientation=nextOrientation;captureLayoutDefaults();loadLayout();applyLayout();
+ }
+ window.addEventListener('resize',()=>{
+  clearTimeout(layoutResizeTimer);layoutResizeTimer=setTimeout(refreshTouchLayout,100);
+ });
+ captureLayoutDefaults();loadLayout();applyLayout();
+ layoutSelect.value='movePad';
+ layoutSelect.addEventListener('change',applyLayout);
+ layoutSize.addEventListener('input',()=>{
+  const id=layoutSelect.value,base=layoutDefaults.get(id);
+  if(!base)return;
+  const rect=layoutElements.get(id).getBoundingClientRect();
+  layoutData[id]={x:clamp01((rect.left+rect.width/2)/innerWidth),y:clamp01((rect.top+rect.height/2)/innerHeight),scale:Number(layoutSize.value)/100};
+  applyLayout();saveLayout();
+ });
+ function finishLayout(){
+  if(!layoutEditing)return;
+  layoutEditing=false;layoutDrag=null;document.body.classList.remove('layout-editing');
+  layoutPanel.style.display='none';settingsBtn.setAttribute('aria-pressed','false');
+  applyLayout();
+  if(layoutMenuWasVisible)document.getElementById('menu').style.display='flex';
+  if(gameStarted&&!layoutWasPaused){paused=false;document.getElementById('pause').style.display='none'}
+ }
+ settingsBtn.addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(layoutEditing){finishLayout();return}
+  layoutWasPaused=paused;layoutMenuWasVisible=!gameStarted;layoutEditing=true;
+  if(layoutMenuWasVisible)document.getElementById('menu').style.display='none';
+  if(gameStarted&&!gameOver){
+   paused=true;ads=false;mouse=false;mouseLook=false;clearTouchState();clearTouchAim();
+   for(const key in keys)keys[key]=false;
+   vel.set(0,0,0);document.getElementById('pause').style.display='none';
+  }
+  document.body.classList.add('layout-editing');layoutPanel.style.display='block';
+  settingsBtn.setAttribute('aria-pressed','true');applyLayout();
+ });
+ layoutSize.addEventListener('change',saveLayout);
+ document.getElementById('layoutResetOne').addEventListener('click',()=>{
+  delete layoutData[layoutSelect.value];applyLayout();saveLayout();
+  document.getElementById('layoutStatus').textContent=t('layout.resetCurrent');
+ });
+ document.getElementById('layoutResetAll').addEventListener('click',()=>{
+  layoutData={};applyLayout();saveLayout();
+  document.getElementById('layoutStatus').textContent=t('layout.resetAllDone');
+ });
+ document.getElementById('layoutDone').addEventListener('click',()=>{saveLayout();finishLayout()});
+ document.addEventListener('pointerdown',e=>{
+  if(!layoutEditing)return;
+  const control=e.target.closest('[data-layout-control]');
+  if(!control||!layoutElements.has(control.dataset.layoutControl))return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const id=control.dataset.layoutControl,rect=control.getBoundingClientRect();
+  layoutSelect.value=id;
+  layoutDrag={id,pointerId:e.pointerId,offsetX:rect.left+rect.width/2-e.clientX,offsetY:rect.top+rect.height/2-e.clientY};
+  if(typeof control.setPointerCapture==='function'){try{control.setPointerCapture(e.pointerId)}catch(_e){}}
+  const old=layoutData[id]||{scale:1};
+  layoutData[id]={x:clamp01((rect.left+rect.width/2)/innerWidth),y:clamp01((rect.top+rect.height/2)/innerHeight),scale:old.scale};
+  applyLayout();
+ },true);
+ document.addEventListener('pointermove',e=>{
+  if(!layoutDrag||e.pointerId!==layoutDrag.pointerId)return;
+  e.preventDefault();e.stopPropagation();
+  const id=layoutDrag.id,base=layoutDefaults.get(id),item=layoutData[id],scale=item.scale;
+  const width=base.width*scale,height=base.height*scale;
+  const x=Math.max(width/2,Math.min(innerWidth-width/2,e.clientX+layoutDrag.offsetX));
+  const y=Math.max(height/2,Math.min(innerHeight-height/2,e.clientY+layoutDrag.offsetY));
+  layoutData[id]={x:x/innerWidth,y:y/innerHeight,scale};applyLayout();
+ },true);
+ const endLayoutDrag=e=>{
+  if(!layoutDrag||e.pointerId!==layoutDrag.pointerId)return;
+  layoutDrag=null;saveLayout();
+ };
+ document.addEventListener('pointerup',endLayoutDrag,true);
+ document.addEventListener('pointercancel',endLayoutDrag,true);
+ document.addEventListener('lostpointercapture',endLayoutDrag,true);
+ document.addEventListener('keydown',e=>{if(layoutEditing&&e.key==='Escape'){e.preventDefault();finishLayout()}});
+
  const movePad=document.getElementById('movePad');
  const moveStick=document.getElementById('moveStick');
  let moveId=null;
@@ -589,18 +813,22 @@ if(isTouchDevice()){
   hold('fireBtn',v=>{mouse=v}),
   hold('jumpBtn',v=>{keys.Space=v;if(v)jumpQueued=true}),
   hold('crouchBtn',v=>{keys.ControlLeft=v}),
-  hold('aimBtn',v=>{
-  ads=v;
-  mouseLook=v;
-  document.getElementById('aimBtn').classList.toggle('active',v);
-  })
  ];
+ document.getElementById('aimBtn').addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(!gameStarted||paused||gameOver)return;
+  ads=!ads;mouseLook=ads;
+  e.currentTarget.classList.toggle('active',ads);
+ });
  clearTouchState=()=>{
   resetMove();resetLook(null);
   for(const release of releaseHolds)release();
   jumpQueued=false;
  };
- document.getElementById('reloadBtn').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
+ document.getElementById('reloadBtn').addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(gameStarted&&!gameOver&&!paused)reload();
+ });
  document.getElementById('switchBtn').addEventListener('pointerdown',e=>{
   e.preventDefault();if(gameStarted&&!gameOver&&!paused)switchWeapon(weapon===0?1:0);
  });
@@ -821,7 +1049,7 @@ function animate(now){
  document.getElementById('lt').style.left=(15-crossSpread)+'px';document.getElementById('rt').style.right=(15-crossSpread)+'px';
  document.getElementById('ut').style.top=(15-crossSpread)+'px';document.getElementById('dt').style.bottom=(15-crossSpread)+'px';
  if(reloading&&gameStarted&&!paused&&!gameOver){
- reloadElapsed+=dt;reloading-=dt;reloadPhase=clamp(reloadElapsed/weapons[weapon].reload,0,1);
+ reloadElapsed+=rawDt;reloading=Math.max(0,weapons[weapon].reload-reloadElapsed);reloadPhase=clamp(reloadElapsed/weapons[weapon].reload,0,1);
  if(reloading<=0){
  let w=weapons[weapon],need=w.mag-w.ammo,take=Math.min(need,w.reserve);w.ammo+=take;w.reserve-=take;reloading=0;reloadElapsed=0;reloadPhase=0;updateAmmo();tone(300,.06,.05);tone(520,.04,.035);
  rifleMag.visible=true;rifleMag.position.y=-.58;pistolMag.visible=true;pistolMag.position.y=-.58;
